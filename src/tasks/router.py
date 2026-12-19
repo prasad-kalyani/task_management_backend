@@ -1,0 +1,70 @@
+from fastapi import APIRouter, Depends, status
+from src.tasks import controller
+from src.tasks.dtos import TaskCreateDto, TaskResponseDto
+from src.utils.db import get_db
+from sqlalchemy.orm import Session
+from typing import List
+from src.users.models import UserModel
+from src.utils.helpers import is_authenticated
+
+task_routes = APIRouter(prefix="/tasks")
+
+
+@task_routes.post(
+    "/create", response_model=TaskResponseDto, status_code=status.HTTP_201_CREATED
+)
+def create_task(
+    body: TaskCreateDto,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
+    return controller.create_task(body=body, db=db,user= user)
+
+
+@task_routes.get(
+    "/all_tasks", response_model=List[TaskResponseDto], status_code=status.HTTP_200_OK
+)
+def get_all_tasks(
+    db: Session = Depends(get_db), user: UserModel = Depends(is_authenticated)
+):
+    return controller.get_tasks(db=db,user= user)
+
+
+@task_routes.get(
+    "/one_task/{task_id}",
+    response_model=TaskResponseDto,
+    status_code=status.HTTP_200_OK,
+)
+def get_task_by_id(
+    task_id: int,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
+    return controller.get_task_by_id(task_id=task_id, db=db)
+
+
+@task_routes.put(
+    "/update_task/{task_id}",
+    response_model=TaskResponseDto,
+    status_code=status.HTTP_201_CREATED,
+)
+def update_task(
+    task_id: int,
+    body: TaskCreateDto,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
+    return controller.update_task(body=body, task_id=task_id, db=db,user=user)
+
+
+@task_routes.delete(
+    "/delete_task/{task_id}",
+    response_model=None,
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def deleted_task(
+    task_id: int,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
+    return controller.delete_task(task_id=task_id, db=db,user=user)
